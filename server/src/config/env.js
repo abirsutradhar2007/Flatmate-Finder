@@ -1,0 +1,26 @@
+import dotenv from 'dotenv'
+import { fileURLToPath } from 'node:url'
+import { z } from 'zod'
+
+dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)) })
+
+const envSchema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65535),
+  MONGODB_URI: z.string().min(1),
+  FIREBASE_PROJECT_ID: z.string().min(1),
+  FIREBASE_CLIENT_EMAIL: z.string().email(),
+  FIREBASE_PRIVATE_KEY: z.string().min(1),
+  CLIENT_URL: z.string().url(),
+  NODE_ENV: z.string().min(1),
+})
+
+const result = envSchema.safeParse(process.env)
+
+if (!result.success) {
+  const details = result.error.issues
+    .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+    .join('; ')
+  throw new Error(`Invalid environment configuration: ${details}`)
+}
+
+export const config = Object.freeze(result.data)

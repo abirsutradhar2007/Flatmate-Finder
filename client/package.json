@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "firebase emulators:exec --config ../firebase.json --only auth,firestore --project demo-flatmate-finder \"node --test test/backend.integration.test.js\""
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
