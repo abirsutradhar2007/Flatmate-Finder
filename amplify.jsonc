@@ -1,4 +1,9 @@
 {
   "name": "flatmate-finder",
+  "deploy": {
+    "install": "cd client && npm ci",
+    "build": "cd client && npm run build",
+    "output_directory": "client/dist"
+  },
   "spa_fallback": "/index.html"
 }
