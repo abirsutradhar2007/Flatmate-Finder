@@ -15,6 +15,7 @@ const viewer = {
   foodPreference: 'vegetarian',
   smoking: 'no',
   cleanliness: 'very_clean',
+  moveInDate: new Date('2027-01-01T00:00:00.000Z'),
 }
 
 function candidate(firebaseUid, overrides = {}) {
@@ -31,6 +32,7 @@ function candidate(firebaseUid, overrides = {}) {
     foodPreference: 'vegetarian',
     smoking: 'no',
     cleanliness: 'very_clean',
+    moveInDate: new Date('2027-01-01T00:00:00.000Z'),
     ...overrides,
   }
 }
@@ -98,6 +100,16 @@ test('discovery excludes self, inactive users, and pending or accepted connectio
   assert.equal(result.pagination.total, 2)
   assert.equal('firebaseUid' in result.users[0], false)
   assert.equal('_id' in result.users[0], false)
+  assert.equal(result.users[0].foodPreference, 'vegetarian')
+  assert.equal(result.users[0].smoking, 'no')
+  assert.equal(result.users[0].cleanliness, 'very_clean')
+  assert.equal(result.users[0].moveInDate.toISOString(), '2027-01-01T00:00:00.000Z')
+  assert.deepEqual(Object.keys(result.users[0].compatibility), [
+    'totalScore',
+    'budgetScore',
+    'locationScore',
+    'lifestyleScore',
+  ])
 })
 
 test('discovery sorts before paginating and applies city and score filters', async (t) => {
