@@ -4,6 +4,7 @@ import Notification from '../models/notification.model.js'
 import UserProfile from '../models/userProfile.model.js'
 import { AppError } from '../utils/AppError.js'
 import { sendNotificationEmailSafely } from './email.service.js'
+import { sendPushNotificationSafely } from './push.service.js'
 
 function toPublicNotification(notification) {
   return {
@@ -44,8 +45,17 @@ export async function createNotificationSafely({
       link,
       read: false,
     })
+    const notificationId = notification._id.toString()
     void sendNotificationEmailSafely({
       recipientUid,
+      actorName,
+      type,
+      message,
+      link,
+    })
+    void sendPushNotificationSafely({
+      recipientUid,
+      notificationId,
       actorName,
       type,
       message,
@@ -59,15 +69,13 @@ export async function createNotificationSafely({
 }
 
 export async function listNotifications(firebaseUid, limit = 20) {
+  const unreadFilter = { recipientUid: firebaseUid, read: false }
   const [notifications, unreadCount] = await Promise.all([
-    Notification.find({ recipientUid: firebaseUid })
+    Notification.find(unreadFilter)
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean(),
-    Notification.countDocuments({
-      recipientUid: firebaseUid,
-      read: false,
-    }),
+    Notification.countDocuments(unreadFilter),
   ])
 
   return {
@@ -147,8 +155,17 @@ export async function notifyNewMessage(senderUid, { conversationId, preview }) {
     link: `/chats/${encodeURIComponent(conversationId)}`,
     read: false,
   })
+  const notificationId = notification._id.toString()
   void sendNotificationEmailSafely({
     recipientUid,
+    actorName: senderName,
+    type: 'chat_message',
+    message: notification.message,
+    link: notification.link,
+  })
+  void sendPushNotificationSafely({
+    recipientUid,
+    notificationId,
     actorName: senderName,
     type: 'chat_message',
     message: notification.message,

@@ -7,6 +7,8 @@ import {
   messageNotificationSchema,
   notificationParamsSchema,
   notificationQuerySchema,
+  pushSubscriptionSchema,
+  removePushSubscriptionSchema,
 } from '../src/schemas/notification.schema.js'
 import {
   listNotifications,
@@ -31,32 +33,52 @@ test('notification schemas validate IDs, limits, and message previews', () => {
     conversationId,
     preview: 'x'.repeat(121),
   }).success, false)
+  assert.equal(pushSubscriptionSchema.safeParse({
+    endpoint: 'https://fcm.googleapis.com/fcm/send/sample-token',
+    expirationTime: null,
+    keys: {
+      p256dh: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U',
+      auth: 'tBHItJI5svbpez7KI4CCXg',
+    },
+  }).success, true)
+  assert.equal(pushSubscriptionSchema.safeParse({
+    endpoint: 'not-a-url',
+    keys: { p256dh: 'short', auth: 'x' },
+  }).success, false)
+  assert.equal(removePushSubscriptionSchema.safeParse({
+    endpoint: 'https://fcm.googleapis.com/fcm/send/sample-token',
+  }).success, true)
 })
 
-test('listNotifications returns sorted public notifications and unread count', async (t) => {
-  t.mock.method(Notification, 'find', () => ({
-    sort() {
-      return this
-    },
-    limit() {
-      return this
-    },
-    async lean() {
-      return [{
-        _id: { toString: () => sampleId },
-        type: 'connection_request',
-        actorUid: 'sender-1',
-        actorName: 'Abir',
-        message: 'Abir sent you a connection request.',
-        link: '/requests',
-        read: false,
-        createdAt: new Date('2027-01-01T10:00:00.000Z'),
-      }]
-    },
-  }))
+test('listNotifications returns only unread sorted public notifications and unread count', async (t) => {
+  let queriedFilter = null
+  t.mock.method(Notification, 'find', (filter) => {
+    queriedFilter = filter
+    return {
+      sort() {
+        return this
+      },
+      limit() {
+        return this
+      },
+      async lean() {
+        return [{
+          _id: { toString: () => sampleId },
+          type: 'connection_request',
+          actorUid: 'sender-1',
+          actorName: 'Abir',
+          message: 'Abir sent you a connection request.',
+          link: '/requests',
+          read: false,
+          createdAt: new Date('2027-01-01T10:00:00.000Z'),
+        }]
+      },
+    }
+  })
   t.mock.method(Notification, 'countDocuments', async () => 1)
 
   const result = await listNotifications('receiver-1', 20)
+  assert.deepEqual(queriedFilter, { recipientUid: 'receiver-1', read: false })
   assert.equal(result.unreadCount, 1)
   assert.equal(result.notifications.length, 1)
   assert.equal(result.notifications[0].notificationId, sampleId)
