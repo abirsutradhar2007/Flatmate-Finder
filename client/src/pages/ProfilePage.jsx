@@ -524,7 +524,7 @@ export default function ProfilePage() {
 
       <section
         aria-labelledby="profile-photo-heading"
-        className="rounded-card border border-accent/10 bg-white/85 p-5 shadow-panel sm:p-7"
+        className="glass-panel rounded-card p-5 sm:p-7"
       >
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <ProfileAvatar
@@ -591,7 +591,7 @@ export default function ProfilePage() {
 
       {isEditing ? (
         <form
-          className="grid gap-7 rounded-card border border-accent/10 bg-white/80 p-5 shadow-panel sm:p-8"
+          className="glass-panel grid gap-7 rounded-card p-5 sm:p-8"
           noValidate
           onSubmit={handleProfileSave}
         >
@@ -786,7 +786,7 @@ export default function ProfilePage() {
                 ['Cleanliness', profileValue(profile.cleanliness, cleanlinessLabels)],
                 ['Move-in date', formatDate(profile.moveInDate)],
               ].map(([label, value]) => (
-                <div className="rounded-card border border-accent/10 bg-white p-4 shadow-panel" key={label}>
+                <div className="glass-panel rounded-card p-4" key={label}>
                   <dt className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
                     {label}
                   </dt>
@@ -795,7 +795,7 @@ export default function ProfilePage() {
                   </dd>
                 </div>
               ))}
-              <div className="rounded-card border border-accent/10 bg-white p-4 shadow-panel sm:col-span-2 lg:col-span-3">
+              <div className="glass-panel rounded-card p-4 sm:col-span-2 lg:col-span-3">
                 <dt className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
                   Preferred locations
                 </dt>
@@ -841,8 +841,8 @@ export default function ProfilePage() {
             <article
               className={`grid content-start gap-3 rounded-card border p-4 ${
                 profile.availabilityStatus === option.value
-                  ? 'border-accent bg-primary'
-                  : 'border-accent/15 bg-white'
+                  ? 'border-accent bg-primary/70 backdrop-blur-md'
+                  : 'glass-panel'
               }`}
               key={option.value}
             >
@@ -885,7 +885,7 @@ export default function ProfilePage() {
             aria-describedby="availability-confirmation-description"
             aria-labelledby="availability-confirmation-title"
             aria-modal="true"
-            className="w-full max-w-lg space-y-4 rounded-card bg-white p-5 shadow-panel sm:p-7"
+            className="glass-panel w-full max-w-lg space-y-4 rounded-card p-5 sm:p-7"
             role="alertdialog"
           >
             <div className="space-y-2">

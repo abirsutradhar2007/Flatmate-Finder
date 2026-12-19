@@ -1,4 +1,5 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import AnimatedWallBackground from './components/AnimatedWallBackground.jsx'
 import AppLayout from './components/AppLayout.jsx'
 import PagePlaceholder from './components/PagePlaceholder.jsx'
 import ProtectedRoute, { ProfileCheckError } from './components/ProtectedRoute.jsx'
@@ -107,7 +108,12 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <div className="app-scene">
+        <AnimatedWallBackground />
+        <div className="app-content">
+          <AppRoutes />
+        </div>
+      </div>
     </BrowserRouter>
   )
 }

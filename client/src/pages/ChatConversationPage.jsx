@@ -250,10 +250,10 @@ export default function ChatConversationPage() {
         </p>
       </header>
 
-      <div className="flex h-[65vh] min-h-[26rem] flex-col overflow-hidden rounded-card border border-accent/15 bg-white shadow-panel">
+      <div className="glass-panel flex h-[65vh] min-h-[26rem] flex-col overflow-hidden rounded-card">
         <div
           aria-live="polite"
-          className="flex-1 space-y-3 overflow-y-auto bg-background p-3 sm:p-5"
+          className="flex-1 space-y-3 overflow-y-auto bg-background/35 p-3 backdrop-blur-sm sm:p-5"
           role="log"
           aria-label="Conversation messages"
         >
@@ -297,7 +297,7 @@ export default function ChatConversationPage() {
         </div>
 
         {sendError && <ErrorMessage className="mx-3 mt-3 sm:mx-5">{sendError}</ErrorMessage>}
-        <form className="grid gap-2 border-t border-accent/10 bg-white p-3 sm:grid-cols-[1fr_auto] sm:p-4" onSubmit={handleSubmit}>
+        <form className="grid gap-2 border-t border-accent/10 bg-white/35 p-3 backdrop-blur-md sm:grid-cols-[1fr_auto] sm:p-4" onSubmit={handleSubmit}>
           <div>
             <TextInput
               autoComplete="off"

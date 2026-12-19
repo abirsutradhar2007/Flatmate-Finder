@@ -99,6 +99,59 @@ test('send request rejects already accepted pairs', async (t) => {
   )
 })
 
+test('send request reactivates a cancelled pair as a new pending request', async (t) => {
+  mockProfiles(t, {
+    sender: activeProfile('sender'),
+    receiver: activeProfile('receiver'),
+  })
+  const cancelledConnection = {
+    _id: 'connection-id',
+    senderUid: 'sender',
+    receiverUid: 'receiver',
+    status: 'cancelled',
+  }
+  t.mock.method(Connection, 'findOne', async () => cancelledConnection)
+  let updateArguments
+  t.mock.method(Connection, 'findOneAndUpdate', async (...args) => {
+    updateArguments = args
+    return {
+      ...cancelledConnection,
+      ...args[1].$set,
+    }
+  })
+  t.mock.method(Connection.prototype, 'save', async () => {
+    assert.fail('A cancelled pair should be reactivated, not inserted again')
+  })
+
+  const resent = await sendConnectionRequest('sender', 'receiver')
+
+  assert.equal(resent.status, 'pending')
+  assert.equal(resent.senderUid, 'sender')
+  assert.equal(resent.receiverUid, 'receiver')
+  assert.deepEqual(updateArguments[0], {
+    _id: 'connection-id',
+    status: 'cancelled',
+  })
+  assert.deepEqual(updateArguments[1].$set, {
+    senderUid: 'sender',
+    receiverUid: 'receiver',
+    status: 'pending',
+  })
+})
+
+test('send request still rejects previously rejected pairs', async (t) => {
+  mockProfiles(t, {
+    sender: activeProfile('sender'),
+    receiver: activeProfile('receiver'),
+  })
+  t.mock.method(Connection, 'findOne', async () => ({ status: 'rejected' }))
+
+  await assert.rejects(
+    sendConnectionRequest('sender', 'receiver'),
+    (error) => error.statusCode === 409 && /already exists for this pair/.test(error.message),
+  )
+})
+
 test('send request rejects inactive profiles and never creates a request', async (t) => {
   mockProfiles(t, {
     sender: activeProfile('sender'),

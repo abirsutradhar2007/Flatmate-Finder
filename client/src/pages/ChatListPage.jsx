@@ -98,7 +98,7 @@ export default function ChatListPage() {
       )}
 
       {!isLoading && !error && result && chats.length === 0 && (
-        <div className="rounded-card border border-accent/10 bg-white/80 p-6 text-center shadow-panel backdrop-blur-md sm:p-10">
+        <div className="glass-panel rounded-card p-6 text-center sm:p-10">
           <h2 className="text-lg font-bold text-accent">No conversations yet</h2>
           <p className="mt-2 text-sm text-text-secondary">
             Once a connection request is accepted, your conversation will appear here.
@@ -113,7 +113,7 @@ export default function ChatListPage() {
               const lastMessageTime = formatTimestamp(chat.lastMessageAt)
               return (
                 <article
-                  className="grid gap-4 rounded-card border border-accent/15 bg-white p-4 shadow-panel sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
+                  className="glass-panel grid gap-4 rounded-card p-4 sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
                   key={chat.conversationId}
                 >
                   <div className="flex min-w-0 items-start gap-3.5">

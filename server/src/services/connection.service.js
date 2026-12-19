@@ -49,6 +49,10 @@ function assertNoExistingRequest(connection, senderUid, receiverUid) {
     throw new AppError(409, 'You are already connected')
   }
 
+  if (connection.status === 'cancelled') {
+    return
+  }
+
   throw new AppError(409, 'A request already exists for this pair and cannot be sent again')
 }
 
@@ -72,15 +76,36 @@ export async function sendConnectionRequest(senderUid, receiverUid) {
   const existingConnection = await Connection.findOne({ pairKey })
   assertNoExistingRequest(existingConnection, senderUid, receiverUid)
 
-  const connection = new Connection({
-    senderUid,
-    receiverUid,
-    pairKey,
-    status: 'pending',
-  })
-
   try {
-    const saved = await connection.save()
+    let saved
+    if (existingConnection?.status === 'cancelled') {
+      saved = await Connection.findOneAndUpdate(
+        {
+          _id: existingConnection._id,
+          status: 'cancelled',
+        },
+        {
+          $set: {
+            senderUid,
+            receiverUid,
+            status: 'pending',
+          },
+        },
+        { new: true, runValidators: true },
+      )
+      if (!saved) {
+        throw new AppError(409, 'A pending connection request already exists')
+      }
+    } else {
+      const connection = new Connection({
+        senderUid,
+        receiverUid,
+        pairKey,
+        status: 'pending',
+      })
+      saved = await connection.save()
+    }
+
     await createNotificationSafely({
       recipientUid: receiverUid,
       actorUid: senderUid,

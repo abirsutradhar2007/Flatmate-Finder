@@ -39,20 +39,6 @@
     position: relative;
   }
 
-  body::before {
-    content: "";
-    position: fixed;
-    inset: -8px;
-    z-index: -1;
-    pointer-events: none;
-    background-image: url('/images/bg-co-living.jpg');
-    background-size: cover;
-    background-position: center bottom;
-    background-repeat: no-repeat;
-    filter: blur(0.4px);
-    transform: scale(1.006);
-  }
-
   #root {
     min-height: 100vh;
   }
@@ -141,5 +127,11 @@
   .animate-slide-down,
   .animate-marquee {
     animation: none;
+  }
+
+  .wall-ambient-glow,
+  .wall-light-bulb {
+    animation: none;
+    transform: none;
   }
 }

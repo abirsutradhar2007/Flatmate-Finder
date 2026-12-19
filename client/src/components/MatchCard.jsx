@@ -18,7 +18,7 @@ export default function MatchCard({ match, onRetry }) {
     : ''
 
   return (
-    <article className="grid gap-4 rounded-card border border-accent/15 bg-white p-5 shadow-panel sm:p-6">
+    <article className="glass-panel grid gap-4 rounded-card p-5 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3.5">
           <ProfileAvatar name={user.name} size="md" src={user.photoUrl} />
