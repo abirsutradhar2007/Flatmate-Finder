@@ -143,7 +143,7 @@ export default function DiscoverPage() {
   return (
     <section className="space-y-6">
       {/* Clean Welcome Banner */}
-      <header className="animate-fade-up relative overflow-hidden rounded-[1.75rem] border border-accent/12 bg-gradient-to-br from-white/95 via-[#fbf9e8] to-surface/55 p-6 shadow-[var(--shadow-panel)] sm:p-8">
+      <header className="glass-panel animate-fade-up relative overflow-hidden rounded-[1.75rem] p-6 sm:p-8">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/50 blur-3xl"
@@ -154,7 +154,7 @@ export default function DiscoverPage() {
         />
 
         <div className="relative max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-white/80 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-accent shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-white/60 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-accent shadow-sm backdrop-blur-sm">
             <Sparkle aria-hidden="true" className="text-cta-ink" size={13} weight="fill" />
             <span>{getGreeting()}, {firstName}</span>
           </div>
@@ -169,7 +169,7 @@ export default function DiscoverPage() {
 
       {/* Modern Filter Bar */}
       <form
-        className="grid gap-4 rounded-[1.5rem] border border-accent/12 bg-white/85 p-4 shadow-[var(--shadow-panel)] backdrop-blur-sm sm:p-5"
+        className="glass-panel grid gap-4 rounded-[1.5rem] p-4 sm:p-5"
         noValidate
         onSubmit={applyFilters}
       >
@@ -257,7 +257,7 @@ export default function DiscoverPage() {
         )}
 
         {!isLoading && !error && result && users.length === 0 && (
-          <div className="rounded-[1.5rem] border border-accent/12 bg-white/85 p-8 text-center shadow-[var(--shadow-panel)] sm:p-12">
+          <div className="glass-panel rounded-[1.5rem] p-8 text-center sm:p-12">
             <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/70 text-accent">
               <Compass aria-hidden="true" size={28} weight="duotone" />
             </span>

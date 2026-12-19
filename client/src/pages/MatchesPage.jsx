@@ -89,7 +89,7 @@ export default function MatchesPage() {
       )}
 
       {!isLoading && !error && result && matches.length === 0 && (
-        <div className="rounded-card border border-accent/10 bg-white/80 p-6 text-center shadow-panel sm:p-10">
+        <div className="glass-panel rounded-card p-6 text-center sm:p-10">
           <h2 className="text-lg font-bold text-accent">No accepted matches yet</h2>
           <p className="mt-2 text-sm text-text-secondary">
             When a request is accepted, the conversation will appear here.

@@ -80,7 +80,7 @@ function formatScore(value) {
 function getMatchTheme(score) {
   if (!Number.isFinite(score)) {
     return {
-      banner: 'from-background via-white to-white',
+      banner: 'from-background/55 via-white/38 to-surface/25',
       badge: 'bg-surface/80 text-accent ring-accent/15',
       bar: 'from-accent/60 to-accent',
       label: 'Match',
@@ -88,7 +88,7 @@ function getMatchTheme(score) {
   }
   if (score >= 80) {
     return {
-      banner: 'from-primary/60 via-surface/40 to-white',
+      banner: 'from-primary/45 via-surface/35 to-white/35',
       badge: 'bg-success/12 text-success ring-success/20',
       bar: 'from-success/80 to-success',
       label: 'Great match',
@@ -96,15 +96,15 @@ function getMatchTheme(score) {
   }
   if (score >= 55) {
     return {
-      banner: 'from-primary/45 via-background/80 to-white',
+      banner: 'from-primary/40 via-background/55 to-white/35',
       badge: 'bg-primary text-accent ring-accent/15',
       bar: 'from-cta to-accent',
       label: 'Good match',
     }
   }
   return {
-    banner: 'from-cta/20 via-background/70 to-white',
-    badge: 'bg-white text-text-secondary ring-accent/15',
+    banner: 'from-cta/18 via-background/45 to-white/35',
+    badge: 'bg-white/65 text-text-secondary ring-accent/15',
     bar: 'from-cta/85 to-accent/85',
     label: 'Match',
   }
@@ -214,7 +214,7 @@ export default function CandidateCard({ candidate }) {
   }[requestState]
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-accent/12 bg-white shadow-[var(--shadow-panel)] transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/25 hover:shadow-[var(--shadow-elevated)]">
+    <article className="glass-panel glass-panel--interactive group flex h-full flex-col overflow-hidden rounded-[1.5rem] transition-all duration-300 hover:-translate-y-0.5">
       {/* Tinted Editorial Header */}
       <header className={`relative bg-gradient-to-br ${theme.banner} px-5 pb-4 pt-5 sm:px-6 sm:pt-6`}>
         <div className="flex items-start justify-between gap-4">
@@ -247,7 +247,7 @@ export default function CandidateCard({ candidate }) {
               {candidate.name || 'Flatmate profile'}
             </h3>
             {Number.isFinite(candidate.age) && (
-              <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-xs font-bold text-text-secondary ring-1 ring-accent/10">
+              <span className="rounded-full bg-white/65 px-2.5 py-0.5 text-xs font-bold text-text-secondary ring-1 ring-accent/10">
                 {candidate.age} yrs
               </span>
             )}
