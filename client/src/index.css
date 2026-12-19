@@ -99,6 +99,125 @@
   }
 }
 
+.app-scene {
+  isolation: isolate;
+  min-height: 100vh;
+  position: relative;
+}
+
+.app-content {
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.animated-wall-background {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(255 250 237 / 48%), transparent 65%),
+    linear-gradient(115deg, #f3e7d8 0%, #f8f0e5 48%, #ead8c5 100%);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+.wall-plaster-texture {
+  background:
+    linear-gradient(90deg, transparent 8%, rgb(148 105 70 / 7%) 8.15%, transparent 8.35% 91.65%, rgb(148 105 70 / 7%) 91.85%, transparent 92%),
+    linear-gradient(180deg, transparent 10%, rgb(148 105 70 / 9%) 10.15%, transparent 10.4% 89.6%, rgb(148 105 70 / 9%) 89.85%, transparent 90%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 10%) 0 1px, transparent 1px 5px);
+  inset: 0;
+  opacity: 0.72;
+  position: absolute;
+}
+
+.wall-ambient-glow {
+  border-radius: 50%;
+  filter: blur(80px);
+  height: 45vmax;
+  position: absolute;
+  width: 45vmax;
+}
+
+.wall-ambient-glow--rose {
+  background: rgb(224 149 126 / 24%);
+  left: -16vmax;
+  top: 24%;
+}
+
+.wall-ambient-glow--gold {
+  background: rgb(255 207 116 / 29%);
+  right: -17vmax;
+  top: 4%;
+}
+
+.wall-garlands {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  position: absolute;
+  width: 100%;
+}
+
+.wall-garland-wire {
+  fill: none;
+  stroke: rgb(112 79 53 / 53%);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.wall-light-bulb {
+  background: #fff0bc;
+  border: 1px solid rgb(255 255 255 / 82%);
+  border-radius: 45% 45% 50% 50%;
+  box-shadow:
+    0 0 7px 3px rgb(255 214 126 / 78%),
+    0 0 22px 9px rgb(255 184 92 / 47%),
+    0 0 54px 18px rgb(255 185 108 / 21%);
+  height: 12px;
+  position: absolute;
+  transform-origin: center top;
+  width: 9px;
+}
+
+.wall-light-bulb::before {
+  background: rgb(112 79 53 / 65%);
+  content: "";
+  height: 12px;
+  left: 3px;
+  position: absolute;
+  top: -13px;
+  width: 1px;
+}
+
+@media (max-width: 767px) {
+  .animated-wall-background {
+    background: var(--color-background);
+  }
+
+  .animated-wall-background > * {
+    display: none;
+  }
+}
+
+.glass-panel {
+  background: linear-gradient(135deg, rgb(255 251 239 / 34%), rgb(212 224 155 / 10%));
+  backdrop-filter: blur(7px) saturate(135%);
+  -webkit-backdrop-filter: blur(7px) saturate(135%);
+  border: 1px solid rgb(164 74 63 / 16%);
+  box-shadow:
+    0 12px 32px rgb(81 33 29 / 7%),
+    inset 0 1px 0 rgb(255 255 255 / 45%);
+}
+
+.glass-panel--interactive:hover {
+  border-color: rgb(164 74 63 / 28%);
+  box-shadow:
+    0 20px 46px rgb(81 33 29 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 72%);
+}
+
 .animate-fade-up {
   animation: ff-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
