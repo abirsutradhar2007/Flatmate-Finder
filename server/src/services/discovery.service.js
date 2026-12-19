@@ -18,6 +18,7 @@ const publicCandidateFields = [
   'smoking',
   'cleanliness',
   'moveInDate',
+  'photoUrl',
 ]
 
 async function getConnectedUserIds(firebaseUid) {
@@ -60,6 +61,7 @@ function toPublicUser(candidate, compatibility) {
     smoking: candidate.smoking,
     cleanliness: candidate.cleanliness,
     moveInDate: candidate.moveInDate,
+    photoUrl: candidate.photoUrl ?? null,
     compatibility: {
       totalScore: compatibility.totalScore,
       budgetScore: compatibility.budgetScore,

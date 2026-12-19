@@ -12,6 +12,7 @@ const publicProfileFields = [
   'preferredLocations',
   'budgetMin',
   'budgetMax',
+  'photoUrl',
 ]
 
 function hasExpectedParticipants(participants, connection) {
@@ -49,6 +50,7 @@ function publicParticipant(profile) {
     preferredLocations: profile.preferredLocations,
     budgetMin: profile.budgetMin,
     budgetMax: profile.budgetMax,
+    photoUrl: profile.photoUrl ?? null,
   }
 }
 

@@ -1,14 +1,35 @@
+import {
+  Compass,
+  FadersHorizontal,
+  Sparkle,
+} from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
+import CandidateCard from '../components/CandidateCard.jsx'
 import Button from '../components/ui/Button.jsx'
 import ErrorMessage from '../components/ui/ErrorMessage.jsx'
 import LoadingIndicator from '../components/ui/LoadingIndicator.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
-import CandidateCard from '../components/CandidateCard.jsx'
+import { useAuth } from '../contexts/authContext.js'
 import { discoverUsers } from '../services/discoveryService.js'
 
 const PAGE_SIZE = 10
 
+const SCORE_PRESETS = [
+  { label: 'All matches', value: '' },
+  { label: '60%+', value: '60' },
+  { label: '80%+', value: '80' },
+  { label: '90%+', value: '90' },
+]
+
+function getGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good morning'
+  if (hour < 17) return 'Good afternoon'
+  return 'Good evening'
+}
+
 export default function DiscoverPage() {
+  const { profile } = useAuth()
   const [cityInput, setCityInput] = useState('')
   const [minScoreInput, setMinScoreInput] = useState('')
   const [filters, setFilters] = useState({ city: '', minScore: '' })
@@ -73,6 +94,22 @@ export default function DiscoverPage() {
     })
   }
 
+  function applyScorePreset(value) {
+    if (filters.minScore === value && minScoreInput === value && !filterError) {
+      return
+    }
+    setFilterError('')
+    setMinScoreInput(value)
+    setIsLoading(true)
+    setError(null)
+    setResult(null)
+    setPage(1)
+    setFilters((current) => ({
+      city: cityInput.trim() || current.city,
+      minScore: value,
+    }))
+  }
+
   function clearFilters() {
     setIsLoading(true)
     setError(null)
@@ -100,117 +137,191 @@ export default function DiscoverPage() {
 
   const pagination = result?.pagination
   const users = result?.users ?? []
+  const firstName = profile?.name?.trim()?.split(/\s+/)[0] || 'there'
+  const hasActiveFilters = Boolean(filters.city || filters.minScore !== '')
 
   return (
     <section className="space-y-6">
-      <header className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-text-secondary">
-          Find your people
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-accent sm:text-4xl">
-          Discover flatmates
-        </h1>
-        <p className="max-w-2xl text-base leading-7 text-text-secondary">
-          Explore active profiles ranked by the compatibility score calculated by Flatmate Finder.
-        </p>
+      {/* Clean Welcome Banner */}
+      <header className="animate-fade-up relative overflow-hidden rounded-[1.75rem] border border-accent/12 bg-gradient-to-br from-white/95 via-[#fbf9e8] to-surface/55 p-6 shadow-[var(--shadow-panel)] sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-primary/50 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 left-1/3 size-56 rounded-full bg-cta/20 blur-3xl"
+        />
+
+        <div className="relative max-w-2xl space-y-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-accent/15 bg-white/80 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-accent shadow-sm">
+            <Sparkle aria-hidden="true" className="text-cta-ink" size={13} weight="fill" />
+            <span>{getGreeting()}, {firstName}</span>
+          </div>
+          <h1 className="font-display text-3xl font-semibold leading-[1.12] tracking-tight text-accent sm:text-4xl lg:text-[2.6rem]">
+            Find a flatmate who matches your rhythm.
+          </h1>
+          <p className="text-sm leading-6 text-text-secondary sm:text-base">
+            Browse active people ranked by compatibility across budget, preferred neighborhoods, and everyday habits.
+          </p>
+        </div>
       </header>
 
+      {/* Modern Filter Bar */}
       <form
-        className="grid gap-4 rounded-card border border-accent/10 bg-surface p-4 sm:grid-cols-2 sm:items-end sm:p-5"
+        className="grid gap-4 rounded-[1.5rem] border border-accent/12 bg-white/85 p-4 shadow-[var(--shadow-panel)] backdrop-blur-sm sm:p-5"
         noValidate
         onSubmit={applyFilters}
       >
-        <TextInput
-          autoComplete="address-level2"
-          label="City"
-          onChange={(event) => setCityInput(event.target.value)}
-          placeholder="Filter by city"
-          value={cityInput}
-        />
-        <TextInput
-          label="Minimum compatibility score"
-          max="100"
-          min="0"
-          onChange={(event) => setMinScoreInput(event.target.value)}
-          placeholder="0–100"
-          step="any"
-          type="number"
-          value={minScoreInput}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-accent">
+            <span className="grid size-8 place-items-center rounded-lg bg-surface/70 text-accent">
+              <FadersHorizontal aria-hidden="true" size={17} weight="duotone" />
+            </span>
+            <span>Refine your search</span>
+          </div>
+
+          <div aria-label="Quick compatibility score filters" className="flex flex-wrap gap-1.5">
+            {SCORE_PRESETS.map((preset) => {
+              const isSelected = filters.minScore === preset.value
+              return (
+                <button
+                  aria-pressed={isSelected}
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                    isSelected
+                      ? 'bg-accent text-background shadow-sm'
+                      : 'bg-background text-text-secondary hover:bg-primary hover:text-accent'
+                  }`}
+                  key={preset.label}
+                  onClick={() => applyScorePreset(preset.value)}
+                  type="button"
+                >
+                  {preset.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <TextInput
+            autoComplete="address-level2"
+            label="City"
+            onChange={(event) => setCityInput(event.target.value)}
+            placeholder="e.g. kolkata, bengaluru"
+            value={cityInput}
+          />
+          <TextInput
+            label="Minimum compatibility score"
+            max="100"
+            min="0"
+            onChange={(event) => setMinScoreInput(event.target.value)}
+            placeholder="0–100"
+            step="any"
+            type="number"
+            value={minScoreInput}
+          />
+          <div className="flex gap-2">
+            <Button className="flex-1 sm:flex-none" type="submit">Apply</Button>
+            {hasActiveFilters && (
+              <Button
+                className="flex-1 sm:flex-none"
+                onClick={clearFilters}
+                type="button"
+                variant="outline"
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+        </div>
+
         {filterError && (
-          <p className="text-sm font-medium text-error sm:col-span-2" role="alert">
+          <p className="text-sm font-medium text-error" role="alert">
             {filterError}
           </p>
         )}
-        <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
-          <Button className="w-full sm:w-auto" type="submit">Apply filters</Button>
-          <Button className="w-full sm:w-auto" onClick={clearFilters} type="button" variant="outline">
-            Clear filters
-          </Button>
-        </div>
       </form>
 
-      {isLoading && <LoadingIndicator fullScreen={false} label="Finding compatible flatmates..." />}
+      {/* Results Area */}
+      <div className="space-y-5" id="discover-results">
+        {isLoading && <LoadingIndicator fullScreen={false} label="Finding compatible flatmates..." />}
 
-      {error && (
-        <div className="space-y-3">
-          <ErrorMessage>{error.message}</ErrorMessage>
-          <Button onClick={retryDiscovery} variant="outline">
-            Retry discovery
-          </Button>
-        </div>
-      )}
-
-      {!isLoading && !error && result && users.length === 0 && (
-        <div className="rounded-card border border-accent/10 bg-white/80 p-6 text-center shadow-panel sm:p-10">
-          <h2 className="text-lg font-bold text-accent">No flatmates found</h2>
-          <p className="mt-2 text-sm text-text-secondary">
-            Try changing or clearing your filters to see more profiles.
-          </p>
-          {(filters.city || filters.minScore !== '') && (
-            <Button className="mt-5" onClick={clearFilters} variant="secondary">
-              Clear filters
+        {error && (
+          <div className="space-y-3">
+            <ErrorMessage>{error.message}</ErrorMessage>
+            <Button onClick={retryDiscovery} variant="outline">
+              Retry discovery
             </Button>
-          )}
-        </div>
-      )}
+          </div>
+        )}
 
-      {!error && users.length > 0 && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-accent">Suggested flatmates</h2>
-            <p className="text-sm text-text-secondary">
-              {pagination.total} {pagination.total === 1 ? 'profile' : 'profiles'}
+        {!isLoading && !error && result && users.length === 0 && (
+          <div className="rounded-[1.5rem] border border-accent/12 bg-white/85 p-8 text-center shadow-[var(--shadow-panel)] sm:p-12">
+            <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/70 text-accent">
+              <Compass aria-hidden="true" size={28} weight="duotone" />
+            </span>
+            <h2 className="mt-4 font-display text-2xl font-semibold text-accent">
+              No flatmates match right now
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-secondary">
+              Try widening your city or lowering the minimum compatibility score to discover more profiles.
             </p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {users.map((candidate) => (
-              <CandidateCard candidate={candidate} key={candidate.userId} />
-            ))}
-          </div>
-          {pagination.totalPages > 1 && (
-            <nav aria-label="Discovery pagination" className="flex items-center justify-center gap-4">
-              <Button
-                disabled={page <= 1 || isLoading}
-                onClick={() => changePage(Math.max(1, page - 1))}
-                variant="outline"
-              >
-                Previous
+            {hasActiveFilters && (
+              <Button className="mt-5" onClick={clearFilters} variant="secondary">
+                Clear filters
               </Button>
-              <span aria-live="polite" className="text-sm font-medium text-text-secondary">
-                Page {pagination.page} of {pagination.totalPages}
+            )}
+          </div>
+        )}
+
+        {!error && users.length > 0 && (
+          <>
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-text-secondary">
+                  Ranked for you
+                </p>
+                <h2 className="font-display text-2xl font-semibold text-accent sm:text-3xl">
+                  Suggested flatmates
+                </h2>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/80 px-3.5 py-1.5 text-xs font-bold text-accent">
+                <Sparkle aria-hidden="true" size={13} weight="fill" />
+                {pagination.total} {pagination.total === 1 ? 'profile' : 'profiles'}
               </span>
-              <Button
-                disabled={page >= pagination.totalPages || isLoading}
-                onClick={() => changePage(Math.min(pagination.totalPages, page + 1))}
-                variant="outline"
-              >
-                Next
-              </Button>
-            </nav>
-          )}
-        </>
-      )}
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              {users.map((candidate) => (
+                <CandidateCard candidate={candidate} key={candidate.userId} />
+              ))}
+            </div>
+
+            {pagination.totalPages > 1 && (
+              <nav aria-label="Discovery pagination" className="flex items-center justify-center gap-4 pt-2">
+                <Button
+                  disabled={page <= 1 || isLoading}
+                  onClick={() => changePage(Math.max(1, page - 1))}
+                  variant="outline"
+                >
+                  Previous
+                </Button>
+                <span aria-live="polite" className="text-sm font-semibold text-text-secondary">
+                  Page {pagination.page} of {pagination.totalPages}
+                </span>
+                <Button
+                  disabled={page >= pagination.totalPages || isLoading}
+                  onClick={() => changePage(Math.min(pagination.totalPages, page + 1))}
+                  variant="outline"
+                >
+                  Next
+                </Button>
+              </nav>
+            )}
+          </>
+        )}
+      </div>
     </section>
   )
 }

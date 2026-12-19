@@ -18,6 +18,9 @@
   --color-disabled-text: #715C55;
   --radius-card: 1rem;
   --shadow-panel: 0 12px 32px rgb(68 31 26 / 10%);
+  --shadow-elevated: 0 24px 60px rgb(81 33 29 / 12%);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
 }
 
 @layer base {
@@ -27,8 +30,27 @@
     box-sizing: border-box;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply min-h-screen bg-background font-sans text-text-primary antialiased;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -8px;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url('/images/bg-co-living.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    filter: blur(0.4px);
+    transform: scale(1.006);
   }
 
   #root {
@@ -38,5 +60,70 @@
   ::selection {
     background: var(--color-primary);
     color: var(--color-accent);
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-text-primary);
+    -webkit-box-shadow: 0 0 0 1000px #fffdf5 inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+@keyframes ff-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ff-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes ff-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: ff-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-zoom-in {
+  animation: ff-zoom-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: ff-marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-zoom-in,
+  .animate-marquee {
+    animation: none;
   }
 }

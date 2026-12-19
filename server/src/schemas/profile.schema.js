@@ -3,6 +3,33 @@ import { z } from 'zod'
 const normalizedText = z.string().trim().min(1)
 const normalizedLocation = normalizedText.transform((location) => location.toLowerCase())
 
+const MAX_PHOTO_DATA_URL_LENGTH = 350_000
+const MAX_PHOTO_HTTPS_URL_LENGTH = 2048
+const PHOTO_DATA_URL_REGEX = /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/
+
+function isValidPhotoUrl(value) {
+  if (value.startsWith('data:')) {
+    return value.length <= MAX_PHOTO_DATA_URL_LENGTH && PHOTO_DATA_URL_REGEX.test(value)
+  }
+  if (value.length > MAX_PHOTO_HTTPS_URL_LENGTH) {
+    return false
+  }
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+const photoUrlSchema = z.union([
+  z.null(),
+  z.string().trim().refine(
+    isValidPhotoUrl,
+    'Profile photo must be a JPEG, PNG, or WebP image (max ~250 KB) or a valid https:// URL.',
+  ),
+])
+
 const profileFields = {
   name: normalizedText.min(2).max(50),
   age: z.number().int().min(18),
@@ -17,6 +44,7 @@ const profileFields = {
   smoking: z.enum(['yes', 'no', 'comfortable_with_smokers']),
   cleanliness: z.enum(['very_clean', 'moderate', 'relaxed']),
   moveInDate: z.coerce.date(),
+  photoUrl: photoUrlSchema.optional(),
 }
 
 function validateBudgetRange(profile, context) {

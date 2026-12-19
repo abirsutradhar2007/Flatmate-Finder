@@ -3,6 +3,7 @@ import UserProfile from '../models/userProfile.model.js'
 import { firestore } from '../config/firebase.js'
 import { FieldValue } from 'firebase-admin/firestore'
 import { AppError } from '../utils/AppError.js'
+import { createNotificationSafely } from './notification.service.js'
 
 const publicProfileFields = [
   'firebaseUid',
@@ -13,6 +14,7 @@ const publicProfileFields = [
   'preferredLocations',
   'budgetMin',
   'budgetMax',
+  'photoUrl',
 ]
 
 export function createPairKey(uidA, uidB) {
@@ -78,7 +80,16 @@ export async function sendConnectionRequest(senderUid, receiverUid) {
   })
 
   try {
-    return await connection.save()
+    const saved = await connection.save()
+    await createNotificationSafely({
+      recipientUid: receiverUid,
+      actorUid: senderUid,
+      actorName: senderProfile.name,
+      type: 'connection_request',
+      message: `${senderProfile.name} sent you a connection request.`,
+      link: '/requests',
+    })
+    return saved
   } catch (error) {
     if (error.code === 11000) {
       throw new AppError(409, 'A connection request already exists for this pair')
@@ -97,6 +108,7 @@ function toPublicProfile(profile) {
     preferredLocations: profile.preferredLocations,
     budgetMin: profile.budgetMin,
     budgetMax: profile.budgetMax,
+    photoUrl: profile.photoUrl ?? null,
   }
 }
 
@@ -245,6 +257,7 @@ async function getActiveProfilesForAcceptance(connection) {
   ) {
     throw new AppError(409, 'Both profiles must be active to accept this request')
   }
+  return { senderProfile, receiverProfile }
 }
 
 export async function acceptConnectionRequest(firebaseUid, connectionId) {
@@ -257,9 +270,12 @@ export async function acceptConnectionRequest(firebaseUid, connectionId) {
   }
 
   const deterministicConversationId = connection._id.toString()
+  let transitionedToAccepted = false
+  let receiverName = 'Your match'
 
   if (connection.status === 'pending') {
-    await getActiveProfilesForAcceptance(connection)
+    const { receiverProfile } = await getActiveProfilesForAcceptance(connection)
+    receiverName = receiverProfile?.name || 'Your match'
 
     const acceptedConnection = await Connection.findOneAndUpdate(
       {
@@ -276,6 +292,7 @@ export async function acceptConnectionRequest(firebaseUid, connectionId) {
       { new: true, runValidators: true },
     )
 
+    transitionedToAccepted = Boolean(acceptedConnection)
     connection = acceptedConnection ?? await Connection.findById(connectionId)
     if (!connection || connection.status !== 'accepted') {
       throw new AppError(409, 'Only pending requests can be accepted')
@@ -323,6 +340,17 @@ export async function acceptConnectionRequest(firebaseUid, connectionId) {
       503,
       'The connection was accepted, but conversation initialization failed. Retry acceptance to try again.',
     )
+  }
+
+  if (transitionedToAccepted) {
+    await createNotificationSafely({
+      recipientUid: connection.senderUid,
+      actorUid: connection.receiverUid,
+      actorName: receiverName,
+      type: 'connection_accepted',
+      message: `${receiverName} accepted your connection request. You can chat now!`,
+      link: `/chats/${encodeURIComponent(connection.conversationId)}`,
+    })
   }
 
   return {
