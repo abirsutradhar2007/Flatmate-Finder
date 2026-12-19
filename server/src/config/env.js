@@ -18,6 +18,9 @@ const envSchema = z.object({
   SMTP_USER: z.string().trim().email().optional(),
   SMTP_PASS: z.string().min(1).optional(),
   SMTP_FROM: z.string().trim().min(1).optional(),
+  VAPID_PUBLIC_KEY: z.string().trim().min(1).optional(),
+  VAPID_PRIVATE_KEY: z.string().trim().min(1).optional(),
+  VAPID_SUBJECT: z.string().trim().min(1).optional(),
 })
 
 const result = envSchema.safeParse(process.env)

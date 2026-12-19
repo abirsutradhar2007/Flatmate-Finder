@@ -50,3 +50,34 @@ export async function sendMessageNotification({ conversationId, preview }) {
   })
   return response?.data ?? null
 }
+
+export async function getPushPublicKey() {
+  const response = await apiRequest('/api/notifications/push-key')
+  if (response?.success !== true || typeof response.data?.publicKey !== 'string') {
+    throw new ApiError('Could not retrieve push notification key.', {
+      code: 'INVALID_PUSH_KEY_RESPONSE',
+    })
+  }
+  return response.data.publicKey
+}
+
+export async function savePushSubscription(subscriptionJson) {
+  const response = await apiRequest('/api/notifications/push-subscription', {
+    method: 'POST',
+    body: subscriptionJson,
+  })
+  if (response?.success !== true) {
+    throw new ApiError('Could not save phone notification subscription.', {
+      code: 'INVALID_PUSH_SUBSCRIPTION_RESPONSE',
+    })
+  }
+  return response.data
+}
+
+export async function deletePushSubscription(endpoint) {
+  const response = await apiRequest('/api/notifications/push-subscription', {
+    method: 'DELETE',
+    body: { endpoint },
+  })
+  return response?.data ?? null
+}

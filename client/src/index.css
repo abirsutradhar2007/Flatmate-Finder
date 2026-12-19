@@ -88,6 +88,17 @@
   }
 }
 
+@keyframes ff-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .app-scene {
   isolation: isolate;
   min-height: 100vh;
@@ -215,6 +226,10 @@
   animation: ff-zoom-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.animate-slide-down {
+  animation: ff-slide-down 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-marquee {
   display: flex;
   width: max-content;
@@ -228,6 +243,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-zoom-in,
+  .animate-slide-down,
   .animate-marquee {
     animation: none;
   }

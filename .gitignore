@@ -42,3 +42,6 @@ Thumbs.db
 server/uploads/
 uploads/
 tmp/
+
+# Auto-generated local VAPID keys for Web Push
+server/.vapid-keys.json
