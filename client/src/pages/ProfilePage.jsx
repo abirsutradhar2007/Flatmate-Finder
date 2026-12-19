@@ -1,7 +1,9 @@
+import { Camera, Trash } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import Button from '../components/ui/Button.jsx'
 import ErrorMessage from '../components/ui/ErrorMessage.jsx'
 import LoadingIndicator from '../components/ui/LoadingIndicator.jsx'
+import ProfileAvatar from '../components/ui/ProfileAvatar.jsx'
 import SelectInput from '../components/ui/SelectInput.jsx'
 import SuccessMessage from '../components/ui/SuccessMessage.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
@@ -11,6 +13,7 @@ import {
   updateMyAvailability,
   updateMyProfile,
 } from '../services/profileService.js'
+import { prepareProfilePhoto } from '../utils/imageUtils.js'
 
 const profileFields = [
   'name',
@@ -208,8 +211,13 @@ export default function ProfilePage() {
   const [isUpdatingAvailability, setIsUpdatingAvailability] = useState(false)
   const [availabilityError, setAvailabilityError] = useState('')
   const [availabilitySuccess, setAvailabilitySuccess] = useState('')
+  const [isUpdatingPhoto, setIsUpdatingPhoto] = useState(false)
+  const [photoError, setPhotoError] = useState('')
+  const [photoSuccess, setPhotoSuccess] = useState('')
   const submitLock = useRef(false)
   const availabilityLock = useRef(false)
+  const photoLock = useRef(false)
+  const photoInputRef = useRef(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -315,6 +323,66 @@ export default function ProfilePage() {
     setFieldErrors({})
     setFormError('')
     setFormSuccess('')
+  }
+
+  async function handlePhotoChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || photoLock.current) {
+      return
+    }
+
+    photoLock.current = true
+    setIsUpdatingPhoto(true)
+    setPhotoError('')
+    setPhotoSuccess('')
+    try {
+      const dataUrl = await prepareProfilePhoto(file)
+      const updatedProfile = await updateMyProfile({ photoUrl: dataUrl })
+      setVerifiedProfile(updatedProfile)
+      setProfile(updatedProfile)
+      setPhotoSuccess('Your profile photo was updated and is now visible to other users.')
+    } catch (error) {
+      const detailMessage = Array.isArray(error.details) && error.details[0]?.message
+        ? error.details[0].message
+        : ''
+      if (/unrecognized key.*photoUrl/i.test(detailMessage)) {
+        setPhotoError(
+          'Your backend server needs a restart to support profile photos. Stop and restart `npm start` in the server folder, then try again.',
+        )
+      } else {
+        setPhotoError(
+          detailMessage
+            || error.message
+            || 'Your profile photo could not be updated. Please try again.',
+        )
+      }
+    } finally {
+      photoLock.current = false
+      setIsUpdatingPhoto(false)
+    }
+  }
+
+  async function handlePhotoRemove() {
+    if (!profile?.photoUrl || photoLock.current) {
+      return
+    }
+
+    photoLock.current = true
+    setIsUpdatingPhoto(true)
+    setPhotoError('')
+    setPhotoSuccess('')
+    try {
+      const updatedProfile = await updateMyProfile({ photoUrl: null })
+      setVerifiedProfile(updatedProfile)
+      setProfile(updatedProfile)
+      setPhotoSuccess('Your profile photo was removed.')
+    } catch (error) {
+      setPhotoError(error.message || 'Your profile photo could not be removed. Please try again.')
+    } finally {
+      photoLock.current = false
+      setIsUpdatingPhoto(false)
+    }
   }
 
   async function handleProfileSave(event) {
@@ -453,6 +521,73 @@ export default function ProfilePage() {
           <Button onClick={startEditing} variant="outline">Edit profile</Button>
         )}
       </header>
+
+      <section
+        aria-labelledby="profile-photo-heading"
+        className="rounded-card border border-accent/10 bg-white/85 p-5 shadow-panel sm:p-7"
+      >
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <ProfileAvatar
+            className="self-start"
+            name={profile.name}
+            size="xl"
+            src={profile.photoUrl}
+          />
+
+          <div className="min-w-0 flex-1 space-y-3">
+            <div>
+              <h2 className="text-lg font-bold text-accent" id="profile-photo-heading">
+                Profile photo
+              </h2>
+              <p className="mt-1 text-sm leading-6 text-text-secondary">
+                Upload a clear photo so other flatmates recognize you across Discover, Requests, Matches, and Chats. JPEG, PNG, or WebP up to 5 MB.
+              </p>
+            </div>
+
+            <input
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="Choose profile photo file"
+              className="sr-only"
+              onChange={handlePhotoChange}
+              ref={photoInputRef}
+              type="file"
+            />
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                className="gap-2"
+                disabled={isUpdatingPhoto}
+                onClick={() => photoInputRef.current?.click()}
+                type="button"
+              >
+                <Camera aria-hidden="true" size={17} weight="bold" />
+                <span>
+                  {isUpdatingPhoto
+                    ? 'Updating photo...'
+                    : profile.photoUrl
+                      ? 'Change photo'
+                      : 'Upload photo'}
+                </span>
+              </Button>
+              {profile.photoUrl && (
+                <Button
+                  className="gap-2"
+                  disabled={isUpdatingPhoto}
+                  onClick={handlePhotoRemove}
+                  type="button"
+                  variant="outline"
+                >
+                  <Trash aria-hidden="true" size={17} weight="duotone" />
+                  <span>Remove photo</span>
+                </Button>
+              )}
+            </div>
+
+            {photoError && <ErrorMessage>{photoError}</ErrorMessage>}
+            {photoSuccess && <SuccessMessage>{photoSuccess}</SuccessMessage>}
+          </div>
+        </div>
+      </section>
 
       {isEditing ? (
         <form

@@ -1,7 +1,8 @@
-import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout.jsx'
 import PagePlaceholder from './components/PagePlaceholder.jsx'
 import ProtectedRoute, { ProfileCheckError } from './components/ProtectedRoute.jsx'
+import PublicLayout from './components/PublicLayout.jsx'
 import LoadingIndicator from './components/ui/LoadingIndicator.jsx'
 import { useAuth } from './contexts/authContext.js'
 import DiscoverPage from './pages/DiscoverPage.jsx'
@@ -49,25 +50,6 @@ function RootRedirect() {
   }
 
   return <Navigate to={profileStatus === 'complete' ? '/discover' : '/onboarding'} replace />
-}
-
-function PublicLayout() {
-  return (
-    <main className="grid min-h-screen place-items-center bg-background px-4 py-10 sm:px-6">
-      <div className="w-full max-w-xl">
-        <Link
-          className="mb-6 inline-flex items-center gap-3 rounded-lg text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-          to="/"
-        >
-          <span className="grid size-10 place-items-center rounded-xl bg-accent font-bold text-background">
-            F
-          </span>
-          <span className="text-xl font-bold">Flatmate Finder</span>
-        </Link>
-        <Outlet />
-      </div>
-    </main>
-  )
 }
 
 function NotFoundPage() {

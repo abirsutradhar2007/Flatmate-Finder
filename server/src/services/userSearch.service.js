@@ -16,6 +16,7 @@ const publicProfileFields = [
   'foodPreference',
   'smoking',
   'cleanliness',
+  'photoUrl',
 ]
 
 function escapeRegex(value) {
@@ -32,6 +33,7 @@ function toPublicResult(profile, compatibility) {
     preferredLocations: profile.preferredLocations,
     budgetMin: profile.budgetMin,
     budgetMax: profile.budgetMax,
+    photoUrl: profile.photoUrl ?? null,
     compatibility: {
       totalScore: compatibility.totalScore,
       budgetScore: compatibility.budgetScore,

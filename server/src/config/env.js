@@ -12,6 +12,12 @@ const envSchema = z.object({
   FIREBASE_PRIVATE_KEY: z.string().min(1),
   CLIENT_URL: z.string().url(),
   NODE_ENV: z.string().min(1),
+  SMTP_HOST: z.string().trim().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  SMTP_SECURE: z.enum(['true', 'false']).optional(),
+  SMTP_USER: z.string().trim().email().optional(),
+  SMTP_PASS: z.string().min(1).optional(),
+  SMTP_FROM: z.string().trim().min(1).optional(),
 })
 
 const result = envSchema.safeParse(process.env)

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Button from '../components/ui/Button.jsx'
 import ErrorMessage from '../components/ui/ErrorMessage.jsx'
 import LoadingIndicator from '../components/ui/LoadingIndicator.jsx'
+import ProfileAvatar from '../components/ui/ProfileAvatar.jsx'
 import { getChats } from '../services/chatService.js'
 
 const PAGE_SIZE = 10
@@ -97,7 +98,7 @@ export default function ChatListPage() {
       )}
 
       {!isLoading && !error && result && chats.length === 0 && (
-        <div className="rounded-card border border-accent/10 bg-white/80 p-6 text-center shadow-panel sm:p-10">
+        <div className="rounded-card border border-accent/10 bg-white/80 p-6 text-center shadow-panel backdrop-blur-md sm:p-10">
           <h2 className="text-lg font-bold text-accent">No conversations yet</h2>
           <p className="mt-2 text-sm text-text-secondary">
             Once a connection request is accepted, your conversation will appear here.
@@ -115,21 +116,28 @@ export default function ChatListPage() {
                   className="grid gap-4 rounded-card border border-accent/15 bg-white p-4 shadow-panel sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
                   key={chat.conversationId}
                 >
-                  <div className="min-w-0">
-                    <h2 className="break-words text-lg font-bold text-accent">
-                      {chat.otherParticipant.name}
-                    </h2>
-                    <p className="mt-1 break-all text-xs text-text-secondary">
-                      Conversation reference: {chat.conversationId}
-                    </p>
-                    <p className="mt-2 break-words text-sm text-text-primary">
-                      {typeof chat.lastMessage === 'string' && chat.lastMessage.trim()
-                        ? chat.lastMessage
-                        : 'Open conversation'}
-                    </p>
-                    {lastMessageTime && (
-                      <p className="mt-1 text-xs text-text-secondary">{lastMessageTime}</p>
-                    )}
+                  <div className="flex min-w-0 items-start gap-3.5">
+                    <ProfileAvatar
+                      name={chat.otherParticipant.name}
+                      size="md"
+                      src={chat.otherParticipant.photoUrl}
+                    />
+                    <div className="min-w-0">
+                      <h2 className="break-words text-lg font-bold text-accent">
+                        {chat.otherParticipant.name}
+                      </h2>
+                      <p className="mt-1 break-all text-xs text-text-secondary">
+                        Conversation reference: {chat.conversationId}
+                      </p>
+                      <p className="mt-2 break-words text-sm text-text-primary">
+                        {typeof chat.lastMessage === 'string' && chat.lastMessage.trim()
+                          ? chat.lastMessage
+                          : 'Open conversation'}
+                      </p>
+                      {lastMessageTime && (
+                        <p className="mt-1 text-xs text-text-secondary">{lastMessageTime}</p>
+                      )}
+                    </div>
                   </div>
                   <Link
                     className="inline-flex min-h-11 items-center justify-center rounded-xl bg-cta px-5 py-2.5 text-sm font-semibold text-cta-ink hover:bg-cta-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

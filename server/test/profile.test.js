@@ -62,6 +62,25 @@ test('update profile allows partial updates but checks complete supplied budget 
   }).success, false)
 })
 
+test('profile photoUrl accepts valid image data URLs, https URLs, and null while rejecting unsafe values', () => {
+  const validDataUrl = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
+  assert.deepEqual(updateProfileSchema.parse({ photoUrl: validDataUrl }), { photoUrl: validDataUrl })
+  assert.deepEqual(updateProfileSchema.parse({ photoUrl: 'https://example.com/avatar.jpg' }), {
+    photoUrl: 'https://example.com/avatar.jpg',
+  })
+  assert.deepEqual(updateProfileSchema.parse({ photoUrl: null }), { photoUrl: null })
+
+  for (const invalidPhoto of [
+    'javascript:alert(1)',
+    'http://example.com/avatar.jpg',
+    'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+    'data:image/jpeg;base64,not valid base64!!!',
+    `data:image/jpeg;base64,${'A'.repeat(350_000)}`,
+  ]) {
+    assert.equal(updateProfileSchema.safeParse({ photoUrl: invalidPhoto }).success, false)
+  }
+})
+
 test('profile service creates a profile and rejects duplicate creation', async (t) => {
   let lookupCount = 0
   t.mock.method(UserProfile, 'findOne', async () => {

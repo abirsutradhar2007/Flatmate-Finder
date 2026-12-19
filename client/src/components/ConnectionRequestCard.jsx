@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Button from './ui/Button.jsx'
+import ProfileAvatar from './ui/ProfileAvatar.jsx'
 
 function formatBudget(value) {
   return Number.isFinite(value)
@@ -39,18 +40,21 @@ export default function ConnectionRequestCard({
   return (
     <article className="grid gap-4 rounded-card border border-accent/15 bg-white p-5 shadow-panel sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="break-words text-xl font-bold text-accent">
-            {user.name || 'Flatmate profile'}
-            {Number.isFinite(user.age) && (
-              <span className="ml-2 whitespace-nowrap text-base font-semibold text-text-secondary">
-                {user.age}
-              </span>
+        <div className="flex min-w-0 items-center gap-3.5">
+          <ProfileAvatar name={user.name} size="md" src={user.photoUrl} />
+          <div className="min-w-0">
+            <h2 className="break-words text-xl font-bold text-accent">
+              {user.name || 'Flatmate profile'}
+              {Number.isFinite(user.age) && (
+                <span className="ml-2 whitespace-nowrap text-base font-semibold text-text-secondary">
+                  {user.age}
+                </span>
+              )}
+            </h2>
+            {user.occupation && (
+              <p className="mt-1 break-words text-sm text-text-secondary">{user.occupation}</p>
             )}
-          </h2>
-          {user.occupation && (
-            <p className="mt-1 break-words text-sm text-text-secondary">{user.occupation}</p>
-          )}
+          </div>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${
           request.status === 'accepted'

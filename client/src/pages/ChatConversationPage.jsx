@@ -11,9 +11,11 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../contexts/authContext.js'
 import { db } from '../firebase/firebase.js'
 import { getChat } from '../services/chatService.js'
+import { sendMessageNotification } from '../services/notificationService.js'
 import Button from '../components/ui/Button.jsx'
 import ErrorMessage from '../components/ui/ErrorMessage.jsx'
 import LoadingIndicator from '../components/ui/LoadingIndicator.jsx'
+import ProfileAvatar from '../components/ui/ProfileAvatar.jsx'
 import TextInput from '../components/ui/TextInput.jsx'
 
 const MAX_MESSAGE_LENGTH = 2000
@@ -174,6 +176,7 @@ export default function ChatConversationPage() {
         },
       )
       setDraft('')
+      sendMessageNotification({ conversationId, preview: text }).catch(() => {})
     } catch (error) {
       setSendError(error.code === 'permission-denied'
         ? 'You are not allowed to send messages in this conversation.'
@@ -231,9 +234,16 @@ export default function ChatConversationPage() {
           <Link className="text-sm font-semibold text-accent underline" to="/chats">
             Back to chats
           </Link>
-          <h1 className="mt-2 break-words text-2xl font-bold text-accent sm:text-3xl">
-            {otherParticipant.name}
-          </h1>
+          <div className="mt-2 flex items-center gap-3">
+            <ProfileAvatar
+              name={otherParticipant.name}
+              size="md"
+              src={otherParticipant.photoUrl}
+            />
+            <h1 className="break-words text-2xl font-bold text-accent sm:text-3xl">
+              {otherParticipant.name}
+            </h1>
+          </div>
         </div>
         <p className="max-w-full break-all text-xs text-text-secondary">
           Conversation reference: {conversationId}

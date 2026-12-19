@@ -78,6 +78,11 @@ const userProfileSchema = new mongoose.Schema({
     type: Date,
     required: true,
   },
+  photoUrl: {
+    type: String,
+    default: null,
+    maxlength: 350000,
+  },
   availabilityStatus: {
     type: String,
     enum: ['active', 'paused', 'found'],
